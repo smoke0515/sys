@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>香烟数据库 | 抽了么 / 戒了么</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+    <!-- 登录注册弹窗（默认显示） -->
+    <div class="login-wrap" id="loginWrap">
+        <div class="login-box">
+            <div class="tab-btn-group">
+                <button class="tab-btn active" data-tab="login">登录</button>
+                <button class="tab-btn" data-tab="reg">注册账号</button>
+            </div>
+            <!-- 登录表单 -->
+            <div class="login-form form-show" id="loginForm">
+                <div class="form-item">
+                    <label>用户名</label>
+                    <input type="text" id="loginUser" placeholder="输入用户名">
+                </div>
+                <div class="form-item">
+                    <label>密码</label>
+                    <input type="password" id="loginPwd" placeholder="输入密码">
+                </div>
+                <button class="submit-btn" id="loginSubmit">登录进入系统</button>
+            </div>
+            <!-- 注册表单 -->
+            <div class="reg-form" id="regForm">
+                <div class="form-item">
+                    <label>用户名（2-10字）</label>
+                    <input type="text" id="regUser" placeholder="新建用户名">
+                    <div class="tip-text">长度2~10个字符，不能纯空格</div>
+                </div>
+                <div class="form-item">
+                    <label>密码（6-20字）</label>
+                    <input type="password" id="regPwd" placeholder="设置登录密码">
+                    <div class="tip-text">长度6~20位字母/数字/符号</div>
+                </div>
+                <div class="form-item">
+                    <label>确认密码</label>
+                    <input type="password" id="regPwd2" placeholder="再次输入密码">
+                </div>
+                <button class="submit-btn" id="regSubmit">完成注册</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 排行榜弹窗 -->
+    <div class="rank-mask" id="rankMask">
+        <div class="rank-box">
+            <div class="rank-head">
+                <h2>全服排行榜</h2>
+                <span class="rank-close" id="rankClose">×</span>
+            </div>
+            <div class="rank-tab-group">
+                <button class="rank-tab active" data-rank="smoke">封神榜（抽了么）</button>
+                <button class="rank-tab" data-rank="quit">自律榜（戒了么）</button>
+            </div>
+            <div class="rank-content" id="rankContent"></div>
+        </div>
+    </div>
+
+    <!-- 顶部导航栏（登录后） -->
+    <div class="top-nav" id="topNav" style="display:none">
+        <div class="nav-user">当前用户：<span id="currUserName"></span></div>
+        <div class="nav-btn-group">
+            <button class="rank-btn" id="openRankBtn">查看排行榜</button>
+            <button style="background:#208940;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;margin-left:10px;" id="switchModeBtn">切换使用模式</button>
+            <button class="logout-btn" id="logoutBtn">退出登录</button>
+        </div>
+    </div>
+
+    <!-- 功能选择弹窗 -->
+    <div class="start-modal" id="startModal">
+        <div class="start-box">
+            <h2>请选择使用模式</h2>
+            <button class="start-btn smoke-btn" id="goSmoke">抽了么 · 香烟记录查询</button>
+            <button class="start-btn quit-btn" id="goQuit">戒了么 · 戒烟打卡日历</button>
+        </div>
+    </div>
+
+    <!-- 抽了么主界面 -->
+    <div class="main-wrap" id="smokeWrap">
+        <div class="main-box">
+            <header>
+                <h1>全国香烟信息数据库</h1>
+                <p>按地区-品牌-烟款三级筛选查询香烟参数、价格</p>
+            </header>
+            <div class="search-box">
+                <input id="search-input" placeholder="输入地区/品牌/香烟名称搜索">
+                <button id="search-btn">搜索</button>
+            </div>
+            <div class="filter-wrap">
+                <div class="filter-item">
+                    <button class="filter-toggle" data-type="area">
+                        <span>地区筛选（当前：全部）</span>
+                        <span>▼</span>
+                    </button>
+                    <div class="filter-content" id="area-filter">
+                        <div class="area-tag-list" id="areaTagList"></div>
+                    </div>
+                </div>
+                <div class="filter-item">
+                    <button class="filter-toggle" data-type="brand">
+                        <span>品牌筛选（当前：全部品牌）</span>
+                        <span>▼</span>
+                    </button>
+                    <div class="filter-content" id="brand-filter">
+                        <div class="filter-bar"></div>
+                    </div>
+                </div>
+                <div class="filter-item">
+                    <button class="filter-toggle" data-type="cig">
+                        <span>烟款筛选（当前：全部烟款）</span>
+                        <span>▼</span>
+                    </button>
+                    <div class="filter-content" id="cig-filter">
+                        <div class="filter-bar"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="container" id="list-container"></div>
+        </div>
+        <div class="record-panel">
+            <h2>抽了么 · 吸烟记录日历</h2>
+            <div class="calendar-box">
+                <div class="calendar-head">
+                    <button id="calPrev">&lt;</button>
+                    <span id="calTitle">2026年7月</span>
+                    <button id="calNext">&gt;</button>
+                </div>
+                <div class="calendar-grid" id="calGrid"></div>
+            </div>
+            <div class="form-item">
+                <label>选择当日香烟</label>
+                <select id="record-cig">
+                    <option value="">选择香烟</option>
+                </select>
+            </div>
+            <div class="form-item">
+                <label>今日抽烟根数</label>
+                <input type="number" min="1" value="1" id="record-num">
+            </div>
+            <button id="add-record">保存当日吸烟记录</button>
+            <div class="record-list">
+                <h3>历史吸烟记录</h3>
+                <div id="record-list-box"></div>
+            </div>
+            <button class="clear-record" id="clear-record">清空全部记录</button>
+        </div>
+    </div>
+
+    <!-- 戒了么戒烟页面 -->
+    <div class="quit-page" id="quitWrap">
+        <h1 class="quit-title">戒了么 · 戒烟打卡</h1>
+        <div class="quit-start-box">
+            <h3>设置戒烟起始日期</h3>
+            <input type="date" id="quitStartDate">
+            <button class="save-quit-date" id="saveQuitDate">保存戒烟日期</button>
+        </div>
+        <div class="quit-days-card">
+            <p>总戒烟天数（永久累计）</p>
+            <h3 id="totalQuitDayNum">0</h3>
+            <p style="margin-top:12px">连续戒烟天数（断打卡清零）</p>
+            <h3 id="serialQuitDayNum">0</h3>
+            <p id="quitStartTip">请选择戒烟起始日期</p>
+        </div>
+        <div class="quit-checkin-box">
+            <h3>今日戒烟打卡</h3>
+            <button class="checkin-btn" id="quitCheckinBtn">打卡今日未抽</button>
+            <p class="checkin-tip" id="checkinTip"></p>
+            <button style="width:100%;margin-top:10px;background:#900;color:white;border:none;padding:10px;border-radius:6px;cursor:pointer;" id="resetQuitBtn">重置全部戒烟数据</button>
+        </div>
+        <div class="wooden-fish-box">
+            <h3>电子木鱼</h3>
+            <div class="fish-count">今日敲击：<span id="fishCount">0</span> 次</div>
+            <button class="fish-btn" id="fishBtn">木鱼</button>
+            <div class="fish-popup" id="fishPopup">咚</div>
+        </div>
+        <div class="quit-calendar">
+            <div class="calendar-head">
+                <button id="quitCalPrev">&lt;</button>
+                <span id="quitCalTitle">2026年7月</span>
+                <button id="quitCalNext">&gt;</button>
+            </div>
+            <div class="calendar-grid" id="quitCalGrid"></div>
+        </div>
+    </div>
+
+    <!-- 香烟详情弹窗 -->
+    <div class="mask" id="modal-mask">
+        <div class="detail-modal">
+            <div class="modal-head">
+                <h2 id="modal-title">香烟详情</h2>
+                <span class="close-modal" id="close-btn">×</span>
+            </div>
+            <div class="modal-body" id="modal-content"></div>
+        </div>
+    </div>
+
+<!-- ========== 管理员独立后台页面 ========== -->
+<div id="adminWrap" style="display:none;padding:30px;max-width:1200px;margin:0 auto;">
+    <div style="background:#222;color:#fff;padding:15px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <h2>管理员后台 | Admin 管理面板</h2>
+        <div>
+            <button id="adminBackBtn" style="background:#666;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;margin-right:10px;">返回登录页</button>
+            <button id="adminLogoutBtn" style="background:#900;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;">管理员退出登录</button>
+        </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <!-- 用户列表面板 -->
+        <div style="background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 10px #0002;">
+            <h3 style="border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:15px;">全部注册用户列表</h3>
+            <div id="adminUserList"></div>
+        </div>
+
+        <!-- 数据操作面板 -->
+        <div style="background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 10px #0002;">
+            <h3 style="border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:15px;">用户数据管理</h3>
+            <div class="form-item">
+                <label>选择操作用户</label>
+                <select id="adminSelectUser">
+                    <option value="">请选择用户</option>
+                </select>
+            </div>
+            <div style="margin-top:15px;display:flex;flex-direction:column;gap:10px;">
+                <button id="clearUserSmokeData" style="padding:10px;background:#8b0000;color:#fff;border:none;border-radius:6px;cursor:pointer;">清空该用户全部吸烟记录&总根数</button>
+                <button id="clearUserQuitData" style="padding:10px;background:#208940;color:#fff;border:none;border-radius:6px;cursor:pointer;">清空该用户全部戒烟打卡、总天数、连续天数</button>
+                <button id="deleteUserAccount" style="padding:10px;background:#333;color:#fff;border:none;border-radius:6px;cursor:pointer;">永久删除该用户账号（不可恢复）</button>
+            </div>
+        </div>
+
+        <!-- 全局排行榜数据面板 -->
+        <div style="background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 10px #0002;grid-column:1/-1;">
+            <h3 style="border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:15px;">全局排行榜数据重置</h3>
+            <div style="display:flex;gap:15px;">
+                <button id="resetAllSmokeRank" style="padding:10px;background:#8b0000;color:#fff;border:none;border-radius:6px;cursor:pointer;">重置全部用户封神榜（吸烟）数据</button>
+                <button id="resetAllQuitRank" style="padding:10px;background:#208940;color:#fff;border:none;border-radius:6px;cursor:pointer;">重置全部用户自律榜（戒烟）数据</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
